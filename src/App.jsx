@@ -17,17 +17,20 @@ import {
 import Header from "./components/Header";
 import LinkCard from "./components/LinkCard";
 import Footer from "./components/Footer";
+import ProximoEncontro from "./components/ProximoEncontro";
+
 import Galeria from "./pages/Galeria";
+import Agenda from "./pages/Agenda";
 
 import "./styles/global.css";
 
-// Insira aqui o link de WhatsApp utilizado anteriormente.
 const WHATSAPP_URL = "";
 
 const MAPS_URL =
     "https://www.google.com/maps/search/?api=1&query=Av.+Antonelo+da+Messina+772+São+Paulo";
 
 function ScrollToTop() {
+
     const { pathname } = useLocation();
 
     useEffect(() => {
@@ -44,6 +47,8 @@ function Home() {
             <div className="home-container">
 
                 <Header />
+
+                <ProximoEncontro />
 
                 <section
                     className="links-section"
@@ -62,6 +67,13 @@ function Home() {
                         featured
                     />
 
+                    <LinkCard
+                        title="Nossos encontros"
+                        description="Confira nosso calendário de eventos."
+                        icon={CalendarDays}
+                        href="/agenda"
+                    />
+
                     {WHATSAPP_URL && (
                         <LinkCard
                             title="Fale conosco"
@@ -71,13 +83,6 @@ function Home() {
                             external
                         />
                     )}
-
-                    <LinkCard
-                        title="Nossos encontros"
-                        description="Conheça um pouco mais sobre nós."
-                        icon={CalendarDays}
-                        href="#encontros"
-                    />
 
                     <LinkCard
                         title="Como chegar"
@@ -98,9 +103,7 @@ function Home() {
                         Quem somos
                     </span>
 
-                    <h2>
-                        Uma geração de fé.
-                    </h2>
+                    <h2>Uma geração de fé.</h2>
 
                     <p>
                         Somos o grupo de jovens da Paróquia
@@ -132,12 +135,22 @@ export default function App() {
             <ScrollToTop />
 
             <Routes>
-                <Route path="/" element={<Home />} />
+
+                <Route
+                    path="/"
+                    element={<Home />}
+                />
 
                 <Route
                     path="/galeria"
                     element={<Galeria />}
                 />
+
+                <Route
+                    path="/agenda"
+                    element={<Agenda />}
+                />
+
             </Routes>
         </>
     );
