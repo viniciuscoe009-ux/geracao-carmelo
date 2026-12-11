@@ -1,328 +1,249 @@
 
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import {
-  ArrowLeft,
-  ChevronLeft,
-  ChevronRight,
-  X,
-  Expand,
+    ArrowLeft,
+    ChevronLeft,
+    ChevronRight,
+    X
 } from "lucide-react";
-
-import { gsap } from "gsap";
-import { useGSAP } from "@gsap/react";
 
 import Footer from "../components/Footer";
 import "../styles/galeria.css";
 
-gsap.registerPlugin(useGSAP);
-
-// Importação automática das imagens, incluindo subpastas
-
 const arquivos = import.meta.glob(
-  "../assets/img/galeria/**/*.{webp,jpg,jpeg,png,avif,WEBP,JPG,JPEG,PNG,AVIF}",
-  {
-    eager: true,
-    query: "?url",
-    import: "default",
-  }
+    "../assets/img/galeria/**/*.{webp,jpg,jpeg,png,avif,WEBP,JPG,JPEG,PNG,AVIF}",
+    {
+        eager: true,
+        query: "?url",
+        import: "default"
+    }
 );
 
-// Organização das imagens
-
 const imagens = Object.entries(arquivos)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([, url]) => url);
-
-// Verificação no console
-
-console.log("Imagens encontradas:", arquivos);
-console.log("Total de imagens:", imagens.length);
+    .sort(([a], [b]) =>
+        a.localeCompare(b, "pt-BR", { numeric: true })
+    )
+    .map(([, url]) => url);
 
 export default function Galeria() {
-  const [fotoAtiva, setFotoAtiva] = useState(null);
+    const [fotoAtual, setFotoAtual] = useState(null);
 
-  const galeriaRef = useRef(null);
-  const modalRef = useRef(null);
-  const ultimoBotao = useRef(null);
+    const fecharRef = useRef(null);
+    const fotoSelecionadaRef = useRef(null);
 
-  const modalAberto = fotoAtiva !== null;
+    const modalAberto = fotoAtual !== null;
 
-  // Fechar fotografia
-
-  function fecharFoto() {
-    setFotoAtiva(null);
-  }
-
-  // Próxima fotografia
-
-  function proximaFoto() {
-    setFotoAtiva((anterior) => {
-      if (anterior === null || imagens.length === 0) {
-        return anterior;
-      }
-
-      return (anterior + 1) % imagens.length;
-    });
-  }
-
-  // Fotografia anterior
-
-  function fotoAnterior() {
-    setFotoAtiva((anterior) => {
-      if (anterior === null || imagens.length === 0) {
-        return anterior;
-      }
-
-      return (
-        (anterior - 1 + imagens.length) % imagens.length
-      );
-    });
-  }
-
-  // Animações de entrada
-
-  useGSAP(
-    () => {
-      if (
-        window.matchMedia(
-          "(prefers-reduced-motion: reduce)"
-        ).matches
-      ) {
-        return;
-      }
-
-      gsap.from(".galeria-header", {
-        opacity: 0,
-        y: 25,
-        duration: 0.8,
-        ease: "power3.out",
-      });
-
-      gsap.from(".foto-card", {
-        opacity: 0,
-        y: 30,
-        duration: 0.6,
-        stagger: 0.04,
-        ease: "power2.out",
-      });
-    },
-    { scope: galeriaRef }
-  );
-
-  // Retornar ao topo ao abrir a galeria
-
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  // Controle do modal
-
-  useEffect(() => {
-    if (!modalAberto) return;
-
-    const modal = modalRef.current;
-
-    if (!modal.open) {
-      modal.showModal();
+    function abrirFoto(index, event) {
+        fotoSelecionadaRef.current = event.currentTarget;
+        setFotoAtual(index);
     }
 
-    const overflowAnterior =
-      document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-
-    function teclado(event) {
-      if (event.key === "ArrowRight") {
-        proximaFoto();
-      }
-
-      if (event.key === "ArrowLeft") {
-        fotoAnterior();
-      }
+    function fecharFoto() {
+        setFotoAtual(null);
     }
 
-    window.addEventListener("keydown", teclado);
+    function proximaFoto() {
+        setFotoAtual((anterior) =>
+            (anterior + 1) % imagens.length
+        );
+    }
 
-    return () => {
-      if (modal.open) {
-        modal.close();
-      }
+    function fotoAnterior() {
+        setFotoAtual((anterior) =>
+            (anterior - 1 + imagens.length) % imagens.length
+        );
+    }
 
-      document.body.style.overflow =
-        overflowAnterior;
+    useEffect(() => {
+        if (!modalAberto) return;
 
-      window.removeEventListener(
-        "keydown",
-        teclado
-      );
+        const overflowAnterior = document.body.style.overflow;
 
-      ultimoBotao.current?.focus();
-    };
-  }, [modalAberto]);
+        document.body.style.overflow = "hidden";
+        fecharRef.current?.focus();
 
-  return (
-    <main
-      className="galeria-page"
-      ref={galeriaRef}
-    >
-      <div className="galeria-container">
+        function teclado(event) {
+            if (event.key === "Escape") {
+                setFotoAtual(null);
+            }
 
-        {/* Botão de retorno */}
+            if (event.key === "ArrowRight") {
+                setFotoAtual((anterior) =>
+                    (anterior + 1) % imagens.length
+                );
+            }
 
-        <Link to="/" className="voltar-link">
-          <ArrowLeft size={20} />
+            if (event.key === "ArrowLeft") {
+                setFotoAtual((anterior) =>
+                    (anterior - 1 + imagens.length) % imagens.length
+                );
+            }
 
-          Voltar ao início
-        </Link>
+            if (event.key === "Tab") {
+                const botoes = Array.from(
+                    document.querySelectorAll(
+                        ".gallery-modal button"
+                    )
+                );
 
-        {/* Cabeçalho */}
+                const primeiro = botoes[0];
+                const ultimo = botoes[botoes.length - 1];
 
-        <header className="galeria-header">
-          <span className="galeria-label">
-            GERAÇÃO CARMELO
-          </span>
+                if (
+                    event.shiftKey &&
+                    document.activeElement === primeiro
+                ) {
+                    event.preventDefault();
+                    ultimo?.focus();
+                } else if (
+                    !event.shiftKey &&
+                    document.activeElement === ultimo
+                ) {
+                    event.preventDefault();
+                    primeiro?.focus();
+                }
+            }
+        }
 
-          <h1>Nossa galeria.</h1>
+        window.addEventListener("keydown", teclado);
 
-          <p>
-            Momentos que marcaram nossa caminhada
-            na fé.
-          </p>
+        return () => {
+            document.body.style.overflow = overflowAnterior;
+            window.removeEventListener("keydown", teclado);
+            fotoSelecionadaRef.current?.focus();
+        };
+    }, [modalAberto]);
 
-          <span className="galeria-contador">
-            {imagens.length} fotografias
-          </span>
-        </header>
+    return (
+        <main className="gallery-page">
 
-        {/* Grade de fotografias */}
+            <nav className="gallery-navigation">
 
-        <section
-          className="galeria-grid"
-          aria-label="Fotografias dos encontros"
-        >
-          {imagens.map((imagem, index) => (
-            <button
-              type="button"
-              className="foto-card"
-              key={imagem}
-              onClick={(event) => {
-                ultimoBotao.current =
-                  event.currentTarget;
+                <Link
+                    to="/"
+                    className="back-button"
+                >
+                    <ArrowLeft size={16} />
+                    Voltar
+                </Link>
 
-                setFotoAtiva(index);
-              }}
-              aria-label={`Ampliar fotografia ${index + 1}`}
+                <span className="gallery-brand">
+                    Geração Carmelo
+                </span>
+
+            </nav>
+
+            <header className="gallery-header">
+
+                <span className="profile-eyebrow">
+                    Nossa história em imagens
+                </span>
+
+                <h1>Memórias.</h1>
+
+                <p>
+                    Momentos de fé, amizade e comunhão.
+                    <br />
+                    Cada encontro faz parte da nossa história.
+                </p>
+
+                <span className="gallery-counter">
+                    {imagens.length} fotografias
+                </span>
+
+            </header>
+
+            {imagens.length === 0 && (
+                <p className="gallery-empty">
+                    Nenhuma fotografia disponível no momento.
+                </p>
+            )}
+
+            <section
+                className="gallery-grid"
+                aria-label="Fotografias dos encontros"
             >
-              <img
-                src={imagem}
-                alt={`Registro da Geração Carmelo ${index + 1}`}
-                loading={index < 6 ? "eager" : "lazy"}
-                decoding="async"
-                onError={() => {
-                  console.error(
-                    "Erro ao carregar imagem:",
-                    imagem
-                  );
-                }}
-              />
+                {imagens.map((imagem, index) => (
+                    <button
+                        key={imagem}
+                        type="button"
+                        className="gallery-item"
+                        onClick={(event) =>
+                            abrirFoto(index, event)
+                        }
+                        aria-label={`Ampliar fotografia ${index + 1}`}
+                    >
+                        <img
+                            src={imagem}
+                            alt={`Registro da Geração Carmelo ${index + 1}`}
+                            loading="lazy"
+                            decoding="async"
+                        />
+                    </button>
+                ))}
+            </section>
 
-              <div className="foto-overlay">
-                <Expand size={24} />
-              </div>
-            </button>
-          ))}
-        </section>
+            <Footer />
 
-        {/* Caso não existam imagens */}
+            {modalAberto && (
+                <div
+                    className="gallery-modal"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Visualização de fotografia"
+                    onClick={(event) => {
+                        if (
+                            event.target ===
+                            event.currentTarget
+                        ) {
+                            fecharFoto();
+                        }
+                    }}
+                >
 
-        {imagens.length === 0 && (
-          <p className="galeria-vazia">
-            Em breve, novos registros dos nossos
-            encontros.
-          </p>
-        )}
+                    <button
+                        ref={fecharRef}
+                        className="modal-button modal-close"
+                        onClick={fecharFoto}
+                        aria-label="Fechar fotografia"
+                    >
+                        <X size={23} />
+                    </button>
 
-        <Footer />
-      </div>
+                    <button
+                        className="modal-button modal-prev"
+                        onClick={fotoAnterior}
+                        aria-label="Fotografia anterior"
+                    >
+                        <ChevronLeft size={25} />
+                    </button>
 
-      {/* Modal de visualização */}
+                    <img
+                        className="modal-image"
+                        src={imagens[fotoAtual]}
+                        alt={`Fotografia ${fotoAtual + 1}`}
+                    />
 
-      <dialog
-        ref={modalRef}
-        className="foto-modal"
-        aria-label="Visualização da fotografia"
-        onCancel={(event) => {
-          event.preventDefault();
-          fecharFoto();
-        }}
-        onClick={(event) => {
-          if (
-            event.target === event.currentTarget
-          ) {
-            fecharFoto();
-          }
-        }}
-      >
-        {modalAberto && (
-          <>
-            {/* Botão fechar */}
+                    <button
+                        className="modal-button modal-next"
+                        onClick={proximaFoto}
+                        aria-label="Próxima fotografia"
+                    >
+                        <ChevronRight size={25} />
+                    </button>
 
-            <button
-              type="button"
-              className="modal-fechar"
-              onClick={fecharFoto}
-              aria-label="Fechar fotografia"
-              autoFocus
-            >
-              <X size={28} />
-            </button>
+                    <span
+                        className="modal-counter"
+                        aria-live="polite"
+                    >
+                        {fotoAtual + 1} / {imagens.length}
+                    </span>
 
-            <div className="modal-conteudo">
+                </div>
+            )}
 
-              {/* Fotografia anterior */}
-
-              <button
-                type="button"
-                className="modal-navegacao"
-                onClick={fotoAnterior}
-                aria-label="Fotografia anterior"
-              >
-                <ChevronLeft size={30} />
-              </button>
-
-              {/* Imagem ampliada */}
-
-              <img
-                className="modal-imagem"
-                src={imagens[fotoAtiva]}
-                alt={`Fotografia ${fotoAtiva + 1} ampliada`}
-              />
-
-              {/* Próxima fotografia */}
-
-              <button
-                type="button"
-                className="modal-navegacao"
-                onClick={proximaFoto}
-                aria-label="Próxima fotografia"
-              >
-                <ChevronRight size={30} />
-              </button>
-            </div>
-
-            {/* Contador de fotografias */}
-
-            <span
-              className="modal-contador"
-              aria-live="polite"
-            >
-              {fotoAtiva + 1} / {imagens.length}
-            </span>
-          </>
-        )}
-      </dialog>
-    </main>
-  );
+        </main>
+    );
 }

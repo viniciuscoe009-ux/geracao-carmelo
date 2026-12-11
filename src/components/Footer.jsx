@@ -1,14 +1,37 @@
 
 export default function Footer() {
-  return (
-    <footer className="footer">
-      <div className="footer-line"></div>
+    return (
+        <footer className="site-footer">
 
-      <p>GERAÇÃO CARMELO</p>
+            <div
+                className="footer-symbol"
+                aria-hidden="true"
+            >
+                ✦
+            </div>
 
-      <span>
-        © {new Date().getFullYear()} — Todos os direitos reservados.
-      </span>
-    </footer>
-  );
+            <h3>Geração Carmelo</h3>
+
+            <p>
+                Paróquia Nossa Senhora do Carmo
+            </p>
+
+            <p>
+                <a
+                    href="https://www.google.com/maps/search/?api=1&query=Av.+Antonelo+da+Messina+772+São+Paulo"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    Av. Antonelo da Messina, 772
+                    <br />
+                    Jardim Guapira — São Paulo, SP
+                </a>
+            </p>
+
+            <span className="footer-copyright">
+                © {new Date().getFullYear()} Geração Carmelo
+            </span>
+
+        </footer>
+    );
 }

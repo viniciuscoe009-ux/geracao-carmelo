@@ -1,42 +1,58 @@
 
-import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
+import { ArrowUpRight, ChevronRight } from "lucide-react";
 
-export default function LinkCard({ title, icon: Icon, url }) {
-  const content = (
-    <>
-      <Icon size={23} className="link-icon" />
+export default function LinkCard({
+    title,
+    description,
+    icon: Icon,
+    href,
+    featured = false,
+    external = false
+}) {
+    const className = `link-card ${
+        featured ? "featured" : ""
+    }`;
 
-      <span className="link-title">{title}</span>
+    const content = (
+        <>
+            <div className="link-icon" aria-hidden="true">
+                {Icon && <Icon />}
+            </div>
 
-      <ArrowUpRight size={19} className="link-arrow" />
-    </>
-  );
+            <div className="link-content">
+                <h2>{title}</h2>
+                <p>{description}</p>
+            </div>
 
-  if (!url) {
-    return (
-      <button className="link-card" disabled>
-        {content}
-      </button>
+            <div className="link-arrow" aria-hidden="true">
+                {external
+                    ? <ArrowUpRight />
+                    : <ChevronRight />
+                }
+            </div>
+        </>
     );
-  }
 
-  if (url.startsWith("/")) {
+    if (external || href.startsWith("#")) {
+        return (
+            <a
+                className={className}
+                href={href}
+                target={external ? "_blank" : undefined}
+                rel={external ? "noopener noreferrer" : undefined}
+            >
+                {content}
+            </a>
+        );
+    }
+
     return (
-      <Link className="link-card" to={url}>
-        {content}
-      </Link>
+        <Link
+            to={href}
+            className={className}
+        >
+            {content}
+        </Link>
     );
-  }
-
-  return (
-    <a
-      className="link-card"
-      href={url}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {content}
-    </a>
-  );
 }

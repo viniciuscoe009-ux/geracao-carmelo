@@ -1,25 +1,39 @@
 
-import { Cross } from "lucide-react";
+import logo from "../assets/img/logo/logo-carmelo.jpg";
 
 export default function Header() {
-  return (
-    <header className="header">
-      <div className="logo">
-        <Cross size={48} strokeWidth={1.5} />
-      </div>
+    return (
+        <header className="profile-header">
 
-      <h1 className="brand">
-        <span>GERAÇÃO</span>
-        CARMELO
-      </h1>
+            <div className="profile-logo">
+                <img
+                    src={logo}
+                    alt="Logotipo da Geração Carmelo"
+                />
+            </div>
 
-      <p className="subtitle">
-        Uma geração que vive pela fé.
-      </p>
+            <span className="profile-eyebrow">
+                Paróquia Nossa Senhora do Carmo
+            </span>
 
-      <p className="description">
-        Conectados por um propósito, unidos em Cristo.
-      </p>
-    </header>
-  );
+            <h1>
+                Geração
+                <br />
+                Carmelo
+            </h1>
+
+            <p className="profile-description">
+                Juventude em busca da santidade.
+                Sob o manto da Virgem do Carmo.
+            </p>
+
+            <div
+                className="profile-decoration"
+                aria-hidden="true"
+            >
+                ✦
+            </div>
+
+        </header>
+    );
 }
